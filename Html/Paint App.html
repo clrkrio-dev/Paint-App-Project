@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/Style/Paint App.css" />
+    <title>Paint App</title>
+  </head>
+
+  <body>
+    <div id="toolbar">
+      <button
+        class="tool active"
+        id="t-pencil"
+        onclick="setTool('pencil')"
+        title="Pencil"
+      >
+        <i class="fa-solid fa-pencil"></i>
+      </button>
+      <button
+        class="tool"
+        id="t-brush"
+        onclick="setTool('brush')"
+        title="Brush"
+      >
+        <i class="fa-solid fa-pen"></i>
+      </button>
+      <button
+        class="tool"
+        id="t-eraser"
+        onclick="setTool('eraser')"
+        title="Eraser"
+      >
+        <i class="fa-solid fa-eraser"></i>
+      </button>
+      <button class="tool" id="t-fill" onclick="setTool('fill')" title="Fill">
+        <i class="fa-solid fa-fill"></i>
+      </button>
+      <button class="tool" id="t-line" onclick="setTool('line')" title="Line">
+        ╱
+      </button>
+      <button
+        class="tool"
+        id="t-rect"
+        onclick="setTool('rect')"
+        title="Rectangle"
+      >
+        <i class="fa-regular fa-square"></i>
+      </button>
+      <button
+        class="tool"
+        id="t-circle"
+        onclick="setTool('circle')"
+        title="Circle"
+      >
+        <i class="fa-regular fa-circle"></i>
+      </button>
+
+      <div class="sep"></div>
+
+      <div class="size-wrap">
+        <label>Size</label>
+        <input
+          type="range"
+          id="sizeSlider"
+          min="1"
+          max="100"
+          value="4"
+          oninput="
+            brushSize = +this.value;
+            document.getElementById('sizeOut').textContent = this.value;
+          "
+        />
+        <span id="sizeOut">4</span>
+      </div>
+
+      <div class="sep"></div>
+
+      <div id="palette"></div>
+
+      <div
+        id="colorPreview"
+        title="Custom color"
+        onclick="document.getElementById('colorPicker').click()"
+      ></div>
+      <input
+        type="color"
+        id="colorPicker"
+        value="#000000"
+        oninput="setColor(this.value)"
+      />
+
+      <div class="sep"></div>
+
+      <button class="tool" onclick="undoFn()" title="Undo (Ctrl+Z)">
+        <i class="fa-solid fa-rotate-left"></i>
+      </button>
+      <button class="tool" onclick="clearCanvas()" title="Clear">
+        <i class="fa-solid fa-trash"></i>
+      </button>
+      <button class="tool" onclick="saveImg()" title="Save PNG">
+        <i class="fa-solid fa-floppy-disk"></i>
+      </button>
+    </div>
+
+    <div id="workspace">
+      <div class="canvas-wrap">
+        <canvas
+          id="mainCanvas"
+          width="1200"
+          height="700"
+          style="background: #fff; cursor: crosshair; touch-action: none"
+        ></canvas>
+        <canvas id="tmpCanvas" width="1200" height="700"></canvas>
+      </div>
+    </div>
+
+    <div id="statusbar">
+      <span id="sCoords">0, 0</span>
+      <span id="sTool">Pencil</span>
+    </div>
+    <script src="/Javascript/Paint App.Js"></script>
+  </body>
+</html>
