@@ -7,122 +7,237 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
     />
-    <link rel="stylesheet" href="/Style/Paint App.css" />
-    <title>Paint App</title>
+    <link rel="stylesheet" href="../Style/Paint%20App.css" />
+    <title>Untitled — Paint</title>
   </head>
 
   <body>
-    <div id="toolbar">
-      <button
-        class="tool active"
-        id="t-pencil"
-        onclick="setTool('pencil')"
-        title="Pencil"
-      >
-        <i class="fa-solid fa-pencil"></i>
-      </button>
-      <button
-        class="tool"
-        id="t-brush"
-        onclick="setTool('brush')"
-        title="Brush"
-      >
-        <i class="fa-solid fa-pen"></i>
-      </button>
-      <button
-        class="tool"
-        id="t-eraser"
-        onclick="setTool('eraser')"
-        title="Eraser"
-      >
-        <i class="fa-solid fa-eraser"></i>
-      </button>
-      <button class="tool" id="t-fill" onclick="setTool('fill')" title="Fill">
-        <i class="fa-solid fa-fill"></i>
-      </button>
-      <button class="tool" id="t-line" onclick="setTool('line')" title="Line">
-        ╱
-      </button>
-      <button
-        class="tool"
-        id="t-rect"
-        onclick="setTool('rect')"
-        title="Rectangle"
-      >
-        <i class="fa-regular fa-square"></i>
-      </button>
-      <button
-        class="tool"
-        id="t-circle"
-        onclick="setTool('circle')"
-        title="Circle"
-      >
-        <i class="fa-regular fa-circle"></i>
-      </button>
+    <div class="app">
+      <header class="titlebar">
+        <div class="titlebar-side left">
+          <div class="traffic">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <div class="icon-group">
+            <button id="newFileBtn" title="New file (Ctrl+N)">
+              <i class="fa-solid fa-file-plus"></i>
+            </button>
+            <button
+              id="openFileBtn"
+              title="Open image (Ctrl+O) · Shift-click to import as layer"
+            >
+              <i class="fa-solid fa-folder-open"></i>
+            </button>
+          </div>
+          <input type="file" id="openFileInput" accept="image/*" />
+          <div class="icon-group">
+            <button id="undoBtn" title="Undo (Ctrl+Z)">
+              <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <button id="redoBtn" title="Redo (Ctrl+Shift+Z)">
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
 
-      <div class="sep"></div>
+        <div class="doc-title">
+          <div class="doc-name">Untitled</div>
+          <div class="doc-meta">Edited just now</div>
+        </div>
 
-      <div class="size-wrap">
-        <label>Size</label>
-        <input
-          type="range"
-          id="sizeSlider"
-          min="1"
-          max="100"
-          value="4"
-          oninput="
-            brushSize = +this.value;
-            document.getElementById('sizeOut').textContent = this.value;
-          "
-        />
-        <span id="sizeOut">4</span>
+        <div class="titlebar-side right">
+          <div class="icon-group zoom-group">
+            <button id="zoomOutBtn" title="Zoom out">
+              <i class="fa-solid fa-magnifying-glass-minus"></i>
+            </button>
+            <button id="zoomInBtn" title="Zoom in">
+              <i class="fa-solid fa-magnifying-glass-plus"></i>
+            </button>
+          </div>
+          <button id="exportBtn" class="export-btn">Export</button>
+        </div>
+      </header>
+
+      <main class="main">
+        <nav class="toolrail" aria-label="Tools">
+          <button class="tool-btn" data-tool="select" title="Select">
+            <i class="fa-solid fa-arrow-pointer"></i>
+          </button>
+          <button class="tool-btn active" data-tool="brush" title="Brush">
+            <i class="fa-solid fa-paintbrush"></i>
+          </button>
+          <button class="tool-btn" data-tool="pencil" title="Pencil">
+            <i class="fa-solid fa-pencil"></i>
+          </button>
+          <button class="tool-btn" data-tool="eraser" title="Eraser">
+            <i class="fa-solid fa-eraser"></i>
+          </button>
+          <button class="tool-btn" data-tool="fill" title="Fill">
+            <i class="fa-solid fa-fill-drip"></i>
+          </button>
+          <button class="tool-btn" data-tool="text" title="Text">
+            <span class="tool-text">T</span>
+          </button>
+          <button class="tool-btn" data-tool="shape" title="Shapes">
+            <i class="fa-solid fa-shapes"></i>
+          </button>
+          <button class="tool-btn" data-tool="eyedropper" title="Eyedropper">
+            <i class="fa-solid fa-eyedropper"></i>
+          </button>
+        </nav>
+
+        <section class="workspace">
+          <div class="canvas-stage" id="canvasStage">
+            <canvas id="tmpCanvas" width="728" height="510"></canvas>
+          </div>
+
+          <div class="tool-pill">
+            <span class="pill-dot" id="pillDot"></span>
+            <span id="pillTool">Brush</span>
+            <span class="pill-sep">·</span>
+            <span id="pillSize">12 px</span>
+          </div>
+        </section>
+
+        <aside class="inspector">
+          <section class="panel">
+            <div class="panel-head"><span>Color</span></div>
+            <div
+              class="color-well"
+              id="colorPreview"
+              title="Custom color"
+              onclick="document.getElementById('colorPicker').click()"
+            ></div>
+            <input
+              type="color"
+              id="colorPicker"
+              value="#0b63f6"
+              oninput="setColor(this.value)"
+            />
+            <div class="swatch-grid" id="palette"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <span>Size</span>
+              <span class="head-value" id="sizeOut">12 px</span>
+            </div>
+            <input
+              type="range"
+              id="sizeSlider"
+              min="1"
+              max="100"
+              value="12"
+              oninput="setSize(+this.value)"
+            />
+            <div class="brush-preview">
+              <svg viewBox="0 0 264 46" preserveAspectRatio="none">
+                <path
+                  id="brushStroke"
+                  d="M 12 28 C 44 18, 70 36, 100 26 S 160 16, 190 30 S 244 34, 252 22"
+                  fill="none"
+                  stroke="#0b63f6"
+                  stroke-width="8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><span>Brush</span></div>
+            <div class="brush-styles" id="brushStyles">
+              <button class="style-btn active" data-style="round" title="Round brush">
+                <svg viewBox="0 0 48 20"><path d="M4 12 Q14 4 24 12 T44 12" stroke-linecap="round" /></svg>
+              </button>
+              <button class="style-btn" data-style="flat" title="Flat brush">
+                <svg viewBox="0 0 48 20"><path d="M4 12 Q14 4 24 12 T44 12" stroke-linecap="square" /></svg>
+              </button>
+              <button class="style-btn" data-style="marker" title="Marker brush">
+                <svg viewBox="0 0 48 20"><path d="M4 12 Q14 4 24 12 T44 12" stroke-linecap="butt" opacity="0.45" /></svg>
+              </button>
+              <button class="style-btn" data-style="spray" title="Spray brush">
+                <svg viewBox="0 0 48 20"><path d="M4 12 Q14 4 24 12 T44 12" stroke-dasharray="1 5" stroke-linecap="round" /></svg>
+              </button>
+            </div>
+          </section>
+
+          <section class="panel" id="shapePanel" hidden>
+            <div class="panel-head"><span>Shape</span></div>
+            <div class="shape-grid" id="shapeGrid">
+              <button class="shape-btn active" data-shape="line" title="Line">
+                <svg viewBox="0 0 32 24"><line x1="4" y1="19" x2="28" y2="5" /></svg>
+              </button>
+              <button class="shape-btn" data-shape="rect" title="Rectangle">
+                <svg viewBox="0 0 32 24"><rect x="5" y="5" width="22" height="14" rx="1" /></svg>
+              </button>
+              <button class="shape-btn" data-shape="ellipse" title="Ellipse">
+                <svg viewBox="0 0 32 24"><ellipse cx="16" cy="12" rx="12" ry="8" /></svg>
+              </button>
+              <button class="shape-btn" data-shape="triangle" title="Triangle">
+                <svg viewBox="0 0 32 24"><path d="M16 4 L28 20 L4 20 Z" /></svg>
+              </button>
+              <button class="shape-btn" data-shape="arrow" title="Arrow">
+                <svg viewBox="0 0 32 24"><path d="M4 19 L28 5 M28 5 L21 6 M28 5 L26 12" /></svg>
+              </button>
+              <button class="shape-btn" data-shape="diamond" title="Diamond">
+                <svg viewBox="0 0 32 24"><path d="M16 3 L29 12 L16 21 L3 12 Z" /></svg>
+              </button>
+            </div>
+            <button id="shapeFillBtn" class="toggle-btn" title="Toggle filled shapes">
+              <i class="fa-regular fa-square"></i>
+              <span>Filled shape</span>
+            </button>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <span>Layers</span>
+              <div class="layer-actions">
+                <button id="deleteLayerBtn" class="add-layer" title="Delete active layer">
+                  <i class="fa-solid fa-minus"></i>
+                </button>
+                <button id="addLayerBtn" class="add-layer" title="Add layer">
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+              </div>
+            </div>
+            <div class="layer-list" id="layerList"></div>
+          </section>
+        </aside>
+      </main>
+
+      <footer class="statusbar">
+        <div class="status-left">
+          <span>728 × 510 px</span>
+          <span class="coords" id="sCoords"></span>
+        </div>
+        <div class="status-right" id="zoomLabel">100%</div>
+      </footer>
+    </div>
+
+    <div class="modal-backdrop" id="textModal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="textModalTitle">
+        <div class="modal-head">
+          <h2 id="textModalTitle">Add Text</h2>
+          <button id="textCloseBtn" class="modal-close" aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <label class="modal-label" for="textInput">Text</label>
+        <textarea id="textInput" rows="3" placeholder="Type something..."></textarea>
+        <label class="modal-label" for="textSizeInput">Font size</label>
+        <input type="number" id="textSizeInput" min="8" max="200" value="48" />
+        <div class="modal-actions">
+          <button id="textCancelBtn" class="btn-secondary">Cancel</button>
+          <button id="textAddBtn" class="btn-primary">Add Text</button>
+        </div>
       </div>
-
-      <div class="sep"></div>
-
-      <div id="palette"></div>
-
-      <div
-        id="colorPreview"
-        title="Custom color"
-        onclick="document.getElementById('colorPicker').click()"
-      ></div>
-      <input
-        type="color"
-        id="colorPicker"
-        value="#000000"
-        oninput="setColor(this.value)"
-      />
-
-      <div class="sep"></div>
-
-      <button class="tool" onclick="undoFn()" title="Undo (Ctrl+Z)">
-        <i class="fa-solid fa-rotate-left"></i>
-      </button>
-      <button class="tool" onclick="clearCanvas()" title="Clear">
-        <i class="fa-solid fa-trash"></i>
-      </button>
-      <button class="tool" onclick="saveImg()" title="Save PNG">
-        <i class="fa-solid fa-floppy-disk"></i>
-      </button>
     </div>
 
-    <div id="workspace">
-      <div class="canvas-wrap">
-        <canvas
-          id="mainCanvas"
-          width="1200"
-          height="700"
-          style="background: #fff; cursor: crosshair; touch-action: none"
-        ></canvas>
-        <canvas id="tmpCanvas" width="1200" height="700"></canvas>
-      </div>
-    </div>
-
-    <div id="statusbar">
-      <span id="sCoords">0, 0</span>
-      <span id="sTool">Pencil</span>
-    </div>
-    <script src="/Javascript/Paint App.Js"></script>
+    <script src="../Javascript/Paint%20App.Js"></script>
   </body>
 </html>
